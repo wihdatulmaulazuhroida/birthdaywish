@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kirim Ucapan Ulang Tahun</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #FDF6EC;
+    --warm: #F5E6CC;
+    --gold: #C8973A;
+    --gold-light: #E8B96A;
+    --rose: #D4566A;
+    --rose-light: #F0899A;
+    --deep: #2C1A0E;
+    --mid: #6B4226;
+    --text: #3D2A1A;
+    --muted: #9C7A5E;
+    --card-bg: #FFFDF8;
+    --shadow: rgba(44,26,14,0.12);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ─── FORM PAGE ─────────────────────────────────────────────────── */
+  #form-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background: var(--cream);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #form-page::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 10% 10%, rgba(200,151,58,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 90% 90%, rgba(212,86,106,0.10) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .form-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(200,151,58,0.2);
+    border-radius: 24px;
+    padding: 2.5rem 2rem;
+    width: 100%; max-width: 480px;
+    box-shadow: 0 8px 48px var(--shadow);
+    position: relative;
+    z-index: 1;
+  }
+
+  .form-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .form-header .icon-wrap {
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+    display: block;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .form-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: var(--deep);
+    line-height: 1.2;
+  }
+
+  .form-header p {
+    color: var(--muted);
+    font-size: 0.875rem;
+    margin-top: 0.4rem;
+    font-weight: 300;
+  }
+
+  .divider {
+    width: 40px; height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--rose));
+    border-radius: 2px;
+    margin: 0.75rem auto 0;
+  }
+
+  .form-group { margin-bottom: 1.25rem; }
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--mid);
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid rgba(200,151,58,0.25);
+    border-radius: 12px;
+    background: var(--cream);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  input[type="text"]:focus,
+  input[type="number"]:focus,
+  textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(200,151,58,0.12);
+  }
+
+  textarea { resize: vertical; min-height: 110px; line-height: 1.6; }
+
+  .photo-upload {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .photo-upload input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+  }
+
+  .photo-drop {
+    border: 2px dashed rgba(200,151,58,0.35);
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-align: center;
+    background: var(--cream);
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .photo-drop:hover { border-color: var(--gold); background: var(--warm); }
+
+  .photo-drop .drop-icon { font-size: 2rem; margin-bottom: 0.4rem; display: block; }
+  .photo-drop p { font-size: 0.85rem; color: var(--muted); }
+  .photo-drop span { font-size: 0.75rem; color: var(--muted); font-weight: 300; }
+
+  .photo-preview {
+    display: none;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: var(--warm);
+    border-radius: 12px;
+    border: 1.5px solid rgba(200,151,58,0.3);
+  }
+
+  .photo-preview img {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--gold);
+  }
+
+  .photo-preview .pv-info { flex: 1; }
+  .photo-preview .pv-name { font-size: 0.85rem; font-weight: 500; color: var(--text); }
+  .photo-preview .pv-change { font-size: 0.75rem; color: var(--gold); cursor: pointer; text-decoration: underline; }
+
+  .btn-submit {
+    width: 100%;
+    padding: 0.9rem;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--rose) 100%);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    margin-top: 0.5rem;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(212,86,106,0.3); }
+  .btn-submit:active { transform: translateY(0); }
+
+  /* ─── RESULT BOX ─────────────────────────────────────────────────── */
+  #result-box {
+    display: none;
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    background: var(--warm);
+    border: 1px solid rgba(200,151,58,0.3);
+    border-radius: 16px;
+    text-align: center;
+  }
+
+  #result-box p { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.5rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+
+  .link-row {
+    display: flex; align-items: center; gap: 0.5rem;
+    background: var(--card-bg);
+    border: 1px solid rgba(200,151,58,0.25);
+    border-radius: 10px;
+    padding: 0.6rem 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .link-row span {
+    flex: 1;
+    font-size: 0.78rem;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+  }
+
+  .btn-copy {
+    padding: 0.35rem 0.75rem;
+    background: var(--gold);
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+
+  .btn-copy:hover { background: var(--rose); }
+
+  .btn-preview {
+    display: inline-block;
+    padding: 0.6rem 1.5rem;
+    background: transparent;
+    border: 1.5px solid var(--rose);
+    color: var(--rose);
+    border-radius: 10px;
+    font-size: 0.875rem;
+    cursor: pointer;
+    text-decoration: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .btn-preview:hover { background: var(--rose); color: #fff; }
+
+  /* ─── BIRTHDAY PAGE ──────────────────────────────────────────────── */
+  #birthday-page {
+    display: none;
+    min-height: 100vh;
+    background: #0d0818;
+    color: #fff;
+    overflow-x: hidden;
+  }
+
+  /* Stars background */
+  .stars {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff;
+    animation: twinkle var(--dur, 3s) ease-in-out infinite var(--delay, 0s);
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.1; transform: scale(1); }
+    50% { opacity: 0.8; transform: scale(1.3); }
+  }
+
+  /* ─── SECTIONS ───────────────────────────────────────────────────── */
+  .bd-section {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .bd-section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Section 1 — Greeting */
+  #sec1 { text-align: center; }
+
+  .greeting-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 6vw, 3.5rem);
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 2rem;
+    text-shadow: 0 0 40px rgba(200,151,58,0.4);
+    animation: greet-float 6s ease-in-out infinite;
+  }
+
+  @keyframes greet-float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-7px); }
+  }
+
+  .greeting-text em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .photo-circle {
+    width: clamp(130px, 30vw, 180px);
+    height: clamp(130px, 30vw, 180px);
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid var(--gold);
+    box-shadow: 0 0 0 8px rgba(200,151,58,0.15), 0 0 60px rgba(200,151,58,0.3);
+    margin: 0 auto 1.5rem;
+    display: block;
+    animation: photo-float 5s ease-in-out infinite 0.5s;
+  }
+
+  @keyframes photo-float {
+    0%, 100% { transform: translateY(0px); box-shadow: 0 0 0 8px rgba(200,151,58,0.15), 0 0 60px rgba(200,151,58,0.3); }
+    50% { transform: translateY(-14px); box-shadow: 0 20px 50px rgba(200,151,58,0.2), 0 0 80px rgba(200,151,58,0.5); }
+  }
+
+  .age-badge {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 0.2rem;
+    margin-top: 0.5rem;
+    animation: gentle-float 4s ease-in-out infinite;
+  }
+
+  @keyframes gentle-float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .age-prefix {
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(1.2rem, 4vw, 1.8rem);
+    font-weight: 300;
+    color: rgba(255,255,255,0.75);
+    letter-spacing: 0.05em;
+    padding-bottom: clamp(0.6rem, 2vw, 1.1rem);
+  }
+
+  .age-number {
+    font-family: 'Lilita One', cursive;
+    font-size: clamp(5rem, 22vw, 9rem);
+    line-height: 1;
+    background: linear-gradient(160deg, #FFE566 0%, #FFB347 35%, #E8B96A 60%, #D4566A 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 4px 16px rgba(212,86,106,0.45));
+    letter-spacing: -0.02em;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    color: rgba(255,255,255,0.4);
+    font-size: 0.75rem;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  .scroll-hint svg { width: 20px; height: 20px; }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(6px); }
+  }
+
+  /* Section 2 — Cake */
+  #sec2 { text-align: center; }
+
+  .cake-wrap { position: relative; display: inline-block; }
+
+  /* SVG Cake */
+  .cake-svg { width: clamp(180px, 45vw, 260px); filter: drop-shadow(0 10px 30px rgba(212,86,106,0.3)); }
+
+  /* Candle flames */
+  .flame {
+    animation: flicker 0.15s ease-in-out infinite alternate;
+    transform-origin: bottom center;
+  }
+
+  @keyframes flicker {
+    0% { transform: scaleX(1) scaleY(1) rotate(-1deg); opacity: 0.95; }
+    100% { transform: scaleX(0.9) scaleY(1.05) rotate(1deg); opacity: 1; }
+  }
+
+  .cake-msg {
+    margin-top: 1.5rem;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1rem, 3.5vw, 1.5rem);
+    color: rgba(255,255,255,0.8);
+    font-style: italic;
+  }
+
+  /* Section 3 — Envelope */
+  #sec3 { text-align: center; }
+
+  .envelope-msg {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1rem, 3.5vw, 1.5rem);
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 2rem;
+    line-height: 1.5;
+  }
+
+  .envelope-msg strong {
+    color: var(--gold-light);
+    font-style: italic;
+  }
+
+  .envelope-wrap {
+    cursor: pointer;
+    display: inline-block;
+    animation: env-float 2s ease-in-out infinite;
+    transition: transform 0.2s;
+  }
+
+  .envelope-wrap:hover { transform: scale(1.08); }
+  .envelope-wrap:active { transform: scale(0.96); }
+
+  @keyframes env-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .envelope-svg { width: clamp(100px, 28vw, 160px); filter: drop-shadow(0 8px 24px rgba(200,151,58,0.5)); }
+
+  .tap-hint {
+    margin-top: 1rem;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    animation: pulse-opacity 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-opacity {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  /* Section 4 — Letter Card */
+  #sec4 { display: none; }
+
+  .card-outer {
+    perspective: 1000px;
+    width: min(380px, 90vw);
+  }
+
+  .card-inner {
+    position: relative;
+    width: 100%; 
+    transform-style: preserve-3d;
+    animation: card-open 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  @keyframes card-open {
+    0% { transform: rotateY(90deg) scale(0.8); opacity: 0; }
+    60% { transform: rotateY(-8deg) scale(1.02); opacity: 1; }
+    100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+  }
+
+  .letter-card {
+    background: linear-gradient(145deg, #fffdf5, #fdf0de);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    border: 1px solid rgba(200,151,58,0.3);
+    box-shadow:
+      0 20px 60px rgba(0,0,0,0.4),
+      inset 0 1px 0 rgba(255,255,255,0.8);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .letter-card::before {
+    content: '';
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, rgba(200,151,58,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  .letter-card::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; left: -20px;
+    width: 100px; height: 100px;
+    background: radial-gradient(circle, rgba(212,86,106,0.1) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  .letter-deco {
+    text-align: center;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    color: var(--gold);
+  }
+
+  .letter-greeting {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--mid);
+    margin-bottom: 1rem;
+    font-style: italic;
+  }
+
+  .letter-body {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    line-height: 1.8;
+    white-space: pre-wrap;
+    position: relative;
+    z-index: 1;
+  }
+
+  .letter-footer {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px dashed rgba(200,151,58,0.3);
+    text-align: center;
+    font-size: 1.25rem;
+    letter-spacing: 0.15em;
+    color: var(--rose);
+  }
+
+  /* ─── CONFETTI ───────────────────────────────────────────────────── */
+  #confetti-canvas {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    display: none;
+  }
+
+  /* ─── UTIL ───────────────────────────────────────────────────────── */
+  .hidden { display: none !important; }
+
+  @media (max-width: 480px) {
+    .form-card { padding: 1.75rem 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════ FORM PAGE -->
+<div id="form-page">
+  <div class="form-card">
+    <div class="form-header">
+      <span class="icon-wrap">🎂</span>
+      <h1>Kirim Ucapan<br>Ulang Tahun</h1>
+      <p>Isi data penerima, lalu bagikan linknya</p>
+      <div class="divider"></div>
+    </div>
+
+    <div class="form-group">
+      <label>Nama Penerima</label>
+      <input type="text" id="inp-name" placeholder="contoh: Budi, Sari, ..." maxlength="40" />
+    </div>
+
+    <div class="form-group">
+      <label>Umur</label>
+      <input type="number" id="inp-age" placeholder="contoh: 25" min="1" max="150" />
+    </div>
+
+    <div class="form-group">
+      <label>Foto Penerima</label>
+      <div class="photo-upload" id="photo-upload-wrap">
+        <input type="file" id="inp-photo" accept="image/*" />
+        <div class="photo-drop" id="photo-drop">
+          <span class="drop-icon">🖼️</span>
+          <p>Klik untuk unggah foto</p>
+          <span>JPG, PNG, WebP · Maks 5MB</span>
+        </div>
+      </div>
+      <div class="photo-preview" id="photo-preview">
+        <img id="preview-img" src="" alt="Preview" />
+        <div class="pv-info">
+          <div class="pv-name" id="preview-name">foto.jpg</div>
+          <div class="pv-change" onclick="changePhoto()">Ganti foto</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Pesan Utama</label>
+      <textarea id="inp-message" placeholder="Tuliskan pesan spesialmu di sini...&#10;&#10;Misalnya:&#10;Selamat ulang tahun! Semoga hari ini dan seterusnya selalu menjadi hari yang penuh kebahagiaan..."></textarea>
+    </div>
+
+    <button class="btn-submit" onclick="generateLink()">✨ Buat Link Ucapan</button>
+
+    <div id="result-box">
+      <p>Link Siap Dibagikan</p>
+      <div class="link-row">
+        <span id="result-link-text"></span>
+        <button class="btn-copy" onclick="copyLink()">Salin</button>
+      </div>
+      <button class="btn-preview" onclick="previewBirthday()">Lihat Preview →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ BIRTHDAY PAGE -->
+<canvas id="confetti-canvas"></canvas>
+
+<div id="birthday-page">
+  <div class="stars" id="stars"></div>
+
+  <!-- Section 1: Greeting + Photo + Age -->
+  <section class="bd-section" id="sec1">
+    <div class="greeting-text">Selamat Ulang Tahun,<br><em id="bd-name">—</em></div>
+    <img id="bd-photo" class="photo-circle" src="" alt="" />
+    <div class="age-badge">
+      <span class="age-prefix">Ke-</span>
+      <span class="age-number" id="bd-age">0</span>
+    </div>
+    <div class="scroll-hint">
+      <span>Scroll ke bawah</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 5v14M5 12l7 7 7-7"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Section 2: Birthday Cake -->
+  <section class="bd-section" id="sec2">
+    <div class="cake-wrap">
+      <svg class="cake-svg" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+        <!-- Plate -->
+        <ellipse cx="100" cy="195" rx="80" ry="12" fill="#3a1f0d" opacity="0.3"/>
+        <!-- Cake base layer -->
+        <rect x="25" y="130" width="150" height="60" rx="8" fill="#D4566A"/>
+        <rect x="25" y="130" width="150" height="18" rx="4" fill="#E8899A"/>
+        <!-- Frosting drips bottom layer -->
+        <path d="M25 148 Q35 155 45 148 Q55 155 65 148 Q75 155 85 148 Q95 155 105 148 Q115 155 125 148 Q135 155 145 148 Q155 155 165 148 Q172 155 175 148" stroke="none" fill="white" opacity="0.5"/>
+        <!-- Middle layer -->
+        <rect x="35" y="88" width="130" height="46" rx="8" fill="#C8973A"/>
+        <rect x="35" y="88" width="130" height="16" rx="4" fill="#E8B96A"/>
+        <!-- Frosting drips mid -->
+        <path d="M35 104 Q45 111 55 104 Q65 111 75 104 Q85 111 95 104 Q105 111 115 104 Q125 111 135 104 Q145 111 155 104 Q160 111 165 104" stroke="none" fill="white" opacity="0.5"/>
+        <!-- Top layer -->
+        <rect x="50" y="55" width="100" height="36" rx="8" fill="#D4566A"/>
+        <rect x="50" y="55" width="100" height="13" rx="4" fill="#E8899A"/>
+        <!-- Decorations - dots on cake -->
+        <circle cx="70" cy="118" r="4" fill="white" opacity="0.7"/>
+        <circle cx="100" cy="115" r="4" fill="white" opacity="0.7"/>
+        <circle cx="130" cy="118" r="4" fill="white" opacity="0.7"/>
+        <circle cx="85" cy="108" r="3" fill="white" opacity="0.5"/>
+        <circle cx="115" cy="108" r="3" fill="white" opacity="0.5"/>
+        <!-- Candles -->
+        <!-- Candle 1 -->
+        <rect x="67" y="30" width="9" height="28" rx="2" fill="#6B4226"/>
+        <rect x="68" y="31" width="3" height="26" rx="1" fill="#9C7A5E" opacity="0.4"/>
+        <ellipse cx="71.5" cy="30" rx="4.5" ry="3" fill="#8B5A2B"/>
+        <!-- Candle 2 -->
+        <rect x="95" y="22" width="10" height="36" rx="2" fill="#6B4226"/>
+        <rect x="96" y="23" width="3" height="34" rx="1" fill="#9C7A5E" opacity="0.4"/>
+        <ellipse cx="100" cy="22" rx="5" ry="3" fill="#8B5A2B"/>
+        <!-- Candle 3 -->
+        <rect x="124" y="30" width="9" height="28" rx="2" fill="#6B4226"/>
+        <rect x="125" y="31" width="3" height="26" rx="1" fill="#9C7A5E" opacity="0.4"/>
+        <ellipse cx="128.5" cy="30" rx="4.5" ry="3" fill="#8B5A2B"/>
+        <!-- Flames -->
+        <g id="flame1" class="flame">
+          <ellipse cx="71.5" cy="24" rx="4" ry="6" fill="#FFB347" opacity="0.9"/>
+          <ellipse cx="71.5" cy="25" rx="2.5" ry="4" fill="#FF6B35"/>
+          <ellipse cx="71.5" cy="26" rx="1.5" ry="2.5" fill="#FFE066"/>
+        </g>
+        <g id="flame2" class="flame" style="animation-delay:-0.07s">
+          <ellipse cx="100" cy="14" rx="4.5" ry="7" fill="#FFB347" opacity="0.9"/>
+          <ellipse cx="100" cy="15.5" rx="3" ry="5" fill="#FF6B35"/>
+          <ellipse cx="100" cy="17" rx="2" ry="3" fill="#FFE066"/>
+        </g>
+        <g id="flame3" class="flame" style="animation-delay:-0.12s">
+          <ellipse cx="128.5" cy="24" rx="4" ry="6" fill="#FFB347" opacity="0.9"/>
+          <ellipse cx="128.5" cy="25" rx="2.5" ry="4" fill="#FF6B35"/>
+          <ellipse cx="128.5" cy="26" rx="1.5" ry="2.5" fill="#FFE066"/>
+        </g>
+        <!-- Stars decoration -->
+        <text x="42" y="80" font-size="12" fill="#FFE066" opacity="0.8">✦</text>
+        <text x="150" y="75" font-size="10" fill="#FFE066" opacity="0.6">✦</text>
+        <text x="30" y="115" font-size="8" fill="#FFE066" opacity="0.5">✦</text>
+        <text x="162" y="120" font-size="9" fill="#FFE066" opacity="0.6">✦</text>
+      </svg>
+    </div>
+    <div class="cake-msg">Semoga hari ini penuh keajaiban ✨</div>
+    <div class="scroll-hint" style="position:static;margin-top:2rem;animation:bounce 2s ease-in-out infinite;">
+      <span>Lihat pesanmu</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 5v14M5 12l7 7 7-7"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Section 3: Envelope -->
+  <section class="bd-section" id="sec3">
+    <div class="envelope-msg">Hai, <strong id="bd-name2">—</strong>,<br>ada yang mengirimu pesan.<br>Klik untuk membukanya!</div>
+    <div class="envelope-wrap" id="envelope-btn" onclick="openLetter()">
+      <svg class="envelope-svg" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+        <!-- Envelope body -->
+        <rect x="5" y="30" width="190" height="115" rx="10" fill="#C8973A"/>
+        <!-- Inner lighter part -->
+        <rect x="8" y="33" width="184" height="109" rx="8" fill="#E8B96A"/>
+        <!-- Flap closed -->
+        <path d="M5 30 L100 95 L195 30 Z" fill="#C8973A" opacity="0.9"/>
+        <!-- Flap highlight -->
+        <path d="M5 30 L100 90 L195 30" stroke="rgba(255,255,255,0.3)" stroke-width="1" fill="none"/>
+        <!-- Bottom triangles -->
+        <path d="M5 145 L80 90 L5 30" fill="#B5882E" opacity="0.5"/>
+        <path d="M195 145 L120 90 L195 30" fill="#B5882E" opacity="0.5"/>
+        <!-- Wax seal -->
+        <circle cx="100" cy="100" r="18" fill="#D4566A"/>
+        <circle cx="100" cy="100" r="15" fill="#C0405A" opacity="0.6"/>
+        <text x="100" y="106" text-anchor="middle" font-size="16" fill="white">♡</text>
+        <!-- Stars -->
+        <text x="30" y="60" font-size="14" fill="#FFE066" opacity="0.7">✦</text>
+        <text x="162" y="65" font-size="12" fill="#FFE066" opacity="0.6">✦</text>
+      </svg>
+    </div>
+    <div class="tap-hint">Ketuk amplop untuk membuka</div>
+  </section>
+
+  <!-- Section 4: Letter -->
+  <section class="bd-section" id="sec4">
+    <div class="card-outer">
+      <div class="card-inner">
+        <div class="letter-card">
+          <div class="letter-deco">✦ ♡ ✦</div>
+          <div class="letter-greeting">Untuk <span id="bd-name3" style="color:var(--rose)"></span> yang tercinta,</div>
+          <div class="letter-body" id="bd-message"></div>
+          <div class="letter-footer">🎂 ✨ 🎉</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────
+// UTILITY: compress image to base64
+function compressImage(file, maxW, maxH, quality) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        const ratio = Math.min(maxW / w, maxH / h, 1);
+        w = Math.round(w * ratio); h = Math.round(h * ratio);
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ─────────────────────────────────────────────────────────
+// FORM LOGIC
+let photoBase64 = '';
+
+document.getElementById('inp-photo').addEventListener('change', async function() {
+  const file = this.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { alert('Ukuran foto maksimal 5MB'); return; }
+  photoBase64 = await compressImage(file, 400, 400, 0.75);
+  document.getElementById('preview-img').src = photoBase64;
+  document.getElementById('preview-name').textContent = file.name;
+  document.getElementById('photo-drop').style.display = 'none';
+  document.getElementById('photo-preview').style.display = 'flex';
+});
+
+function changePhoto() {
+  photoBase64 = '';
+  document.getElementById('inp-photo').value = '';
+  document.getElementById('photo-drop').style.display = 'block';
+  document.getElementById('photo-preview').style.display = 'none';
+}
+
+function generateLink() {
+  const name = document.getElementById('inp-name').value.trim();
+  const age = document.getElementById('inp-age').value.trim();
+  const message = document.getElementById('inp-message').value.trim();
+
+  if (!name) { alert('Nama penerima wajib diisi.'); return; }
+  if (!age || isNaN(age) || age < 1) { alert('Umur wajib diisi dengan benar.'); return; }
+  if (!message) { alert('Pesan utama wajib diisi.'); return; }
+
+  const data = {
+    n: name,
+    a: age,
+    m: message,
+    p: photoBase64
+  };
+
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  const url = window.location.href.split('?')[0] + '?bd=' + encoded;
+
+  window._lastEncoded = encoded;
+  window._lastData = data;
+
+  document.getElementById('result-link-text').textContent = url;
+  document.getElementById('result-box').style.display = 'block';
+  document.getElementById('result-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function previewBirthday() {
+  if (!window._lastData) return;
+  // Try opening new tab with URL first; if file:// protocol, render in-page instead
+  const url = document.getElementById('result-link-text').textContent;
+  if (window.location.protocol === 'file:') {
+    // In-page preview: hide form, show birthday page directly
+    initBirthdayPage(window._lastData);
+  } else {
+    window.open(url, '_blank');
+  }
+}
+
+function copyLink() {
+  const text = document.getElementById('result-link-text').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.btn-copy');
+    btn.textContent = 'Tersalin ✓';
+    setTimeout(() => btn.textContent = 'Salin', 2000);
+  });
+}
+
+// ─────────────────────────────────────────────────────────
+// BIRTHDAY PAGE LOGIC
+function initBirthdayPage(data) {
+  document.getElementById('form-page').style.display = 'none';
+  document.getElementById('birthday-page').style.display = 'block';
+  document.title = 'Selamat Ulang Tahun, ' + data.n + '!';
+
+  document.getElementById('bd-name').textContent = data.n;
+  document.getElementById('bd-name2').textContent = data.n;
+  document.getElementById('bd-name3').textContent = data.n;
+  document.getElementById('bd-age').textContent = data.a;
+  document.getElementById('bd-message').textContent = data.m;
+
+  if (data.p) {
+    document.getElementById('bd-photo').src = data.p;
+  } else {
+    const ph = document.getElementById('bd-photo');
+    ph.style.background = 'linear-gradient(135deg,#C8973A,#D4566A)';
+    ph.style.display = 'flex';
+    ph.style.alignItems = 'center';
+    ph.style.justifyContent = 'center';
+    ph.outerHTML = `<div class="photo-circle" style="background:linear-gradient(135deg,#C8973A,#D4566A);display:flex;align-items:center;justify-content:center;font-size:3rem;">🎂</div>`;
+  }
+
+  createStars();
+  setupScrollObserver();
+
+  // Trigger sec1 immediately
+  setTimeout(() => document.getElementById('sec1').classList.add('visible'), 300);
+}
+
+function createStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 3 + 1;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      top:${Math.random()*100}%; left:${Math.random()*100}%;
+      --dur:${(Math.random()*3+2).toFixed(1)}s;
+      --delay:-${(Math.random()*5).toFixed(1)}s;
+    `;
+    container.appendChild(s);
+  }
+}
+
+function setupScrollObserver() {
+  const sections = ['sec2', 'sec3'];
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.2 });
+
+  sections.forEach(id => observer.observe(document.getElementById(id)));
+}
+
+function openLetter() {
+  const sec4 = document.getElementById('sec4');
+  sec4.style.display = 'flex';
+
+  // Animate envelope hide
+  const envBtn = document.getElementById('envelope-btn');
+  envBtn.style.transition = 'transform 0.4s, opacity 0.4s';
+  envBtn.style.transform = 'scale(0) rotate(20deg)';
+  envBtn.style.opacity = '0';
+
+  // Show section 4 after short delay
+  setTimeout(() => {
+    sec4.scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => {
+      sec4.classList.add('visible');
+      launchConfetti();
+    }, 600);
+  }, 400);
+}
+
+// ─────────────────────────────────────────────────────────
+// CONFETTI
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  canvas.style.display = 'block';
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors = ['#C8973A','#D4566A','#FFE066','#E8B96A','#F0899A','#fff'];
+  const pieces = Array.from({length: 120}, () => ({
+    x: Math.random() * canvas.width,
+    y: -20 - Math.random() * 200,
+    r: Math.random() * 7 + 3,
+    d: Math.random() * 6 + 2,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    vx: (Math.random() - 0.5) * 4,
+    vy: Math.random() * 3 + 2,
+    angle: Math.random() * Math.PI * 2,
+    spin: (Math.random() - 0.5) * 0.2,
+    shape: Math.random() > 0.5 ? 'circle' : 'rect'
+  }));
+
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(0, 1 - frame / 200);
+      if (p.shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.r, -p.r/2, p.r*2, p.r);
+      }
+      ctx.restore();
+      p.x += p.vx;
+      p.y += p.vy;
+      p.angle += p.spin;
+      p.vy += 0.05;
+    });
+    frame++;
+    if (frame < 240) requestAnimationFrame(draw);
+    else canvas.style.display = 'none';
+  }
+  draw();
+}
+
+// ─────────────────────────────────────────────────────────
+// ROUTER
+function init() {
+  const params = new URLSearchParams(window.location.search);
+  const bd = params.get('bd');
+  if (bd) {
+    try {
+      const data = JSON.parse(decodeURIComponent(escape(atob(bd))));
+      initBirthdayPage(data);
+    } catch(e) {
+      document.getElementById('form-page').style.display = 'flex';
+    }
+  } else {
+    document.getElementById('form-page').style.display = 'flex';
+  }
+}
+
+init();
+</script>
+</body>
+</html>
